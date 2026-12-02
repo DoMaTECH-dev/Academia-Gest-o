@@ -334,7 +334,7 @@ function fcOwnerIntro(student=false){
 
 <style>
 #staff-home{min-height:65vh;display:none;align-items:center;justify-content:center;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:20px;}
-#staff-entry-card{width:min(100%,360px);aspect-ratio:1/1;box-sizing:border-box;background:#111;border:1px solid #343434;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:26px;text-align:center;box-shadow:0 12px 35px #0005;}
+#staff-entry-card{width:min(100%,360px);aspect-ratio:1/1;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:26px;text-align:center;box-shadow:0 12px 35px #0005;}
 #staff-entry-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(2rem,6vw,2.65rem);line-height:1.06;color:#fff;}
 #staff-entry-title span{color:#facc15;}
 /* Na tela de entrada, somente o título central; evita repetir o título no cabeçalho. */
@@ -384,7 +384,7 @@ body:has(#staff-home:not([hidden])) #staff-entry-card{gap:22px;}
 </div>
 <div id="t-envios-personais" hidden><div id="staff-submissions" class="card" style="margin-top:16px" hidden>
 <h2>Cadastros enviados pelos personais</h2>
-<p class="note">O Claudio pode editar ou excluir alunos cadastrados pelos personais. A exclusão exige confirmação.</p>
+<p class="note">O Claudio pode continuar ou excluir os cadastros enviados pelos personais. A exclusão exige confirmação.</p>
 <div style="margin-top:14px"><h3>Cadastros enviados por Taisla</h3><div id="submitted-taisla"></div></div>
 <div style="margin-top:14px"><h3>Cadastros enviados por Maurício</h3><div id="submitted-mauricio"></div></div>
 <div style="margin-top:14px"><h3>Cadastros anteriores sem identificação</h3><div id="submitted-unknown"></div></div>
@@ -578,8 +578,8 @@ const editBottom=$("staff-edit-bottom");
 if(editBottom) editBottom.hidden=true;
 $("staff-open-alunos").addEventListener("click",()=>{ $("staff-edit-notice").hidden=true; aba_("alunos"); });
 $("staff-open-editar").addEventListener("click",()=>{ $("staff-edit-notice").hidden=false; aba_("alunos"); $("q").focus(); });
-let preCadastroId=null;
-function limparForm(){["a-cpf","a-plano","a-valor","a-dia","a-ini"].forEach(id=>$(id).disabled=false);preCadastroId=null;editId=null;$("fa").reset();$("a-dia").value=10;$("a-ini").value=mesAtual;$("a-plano").value=PLANOS[0].n;$("a-valor").value=PLANOS[0].v;$("a-save").textContent="Cadastrar aluno";$("a-cancel").hidden=true}
+let preCadastroId=null, staffCadastroId=null;
+function limparForm(){["a-cpf","a-plano","a-valor","a-dia","a-ini"].forEach(id=>$(id).disabled=false);preCadastroId=null;staffCadastroId=null;editId=null;$("fa").reset();$("a-dia").value=10;$("a-ini").value=mesAtual;$("a-plano").value=PLANOS[0].n;$("a-valor").value=PLANOS[0].v;$("a-save").textContent="Cadastrar aluno";$("a-cancel").hidden=true}
 function fillPagForm(){const a=alunos.find(x=>x.id===$("p-aluno").value);if(!a)return;const s=situacao(a);$("p-mes").value=s.proximo||mesAtual;$("p-valor").value=a.valor;$("p-data").value=iso(hoje)}
 
 async function gravar(id,dados){try{await db.collection(ehStaff?"cadastros":"alunos").doc(id).set(dados);return true}catch(e){alert("Não foi possível salvar: "+(e&&e.message||"erro de conexão"));return false}}
@@ -607,7 +607,17 @@ $("fa").addEventListener("submit",async e=>{
  const origem=preCadastroId;
  $("a-save").disabled=true;
  try{
-  if(editId){await atualizar(editId,d)}else{
+  if(staffCadastroId){
+ if(ehStaff||auth?.currentUser?.uid!==OWNER_UID)return;
+ const source=firestore.collection("cadastros").doc(staffCadastroId), target=firestore.collection("alunos").doc("personal-"+staffCadastroId);
+ try{await firestore.runTransaction(async tx=>{
+ const pending=await tx.get(source), existing=await tx.get(target);
+ if(!pending.exists||existing.exists)throw Error("Cadastro já concluído ou não encontrado.");
+ const original=pending.data();
+ tx.set(target,{...d,ativo:true,pagos:{},...(original.criadoPor?{criadoPor:original.criadoPor}:{})});tx.delete(source);
+ });$("q").value="";$("fs").value="todos";alert("Aluno cadastrado com sucesso.");
+ }catch(err){alert("Não foi possível concluir o cadastro: "+err.message);return;}
+ }else if(editId){await atualizar(editId,d)}else{
    const ok=await gravar(origem?"pre-"+origem:"a"+crypto.randomUUID(),Object.assign(d,{ativo:true,...(ehStaff?{criadoPor:auth.currentUser.uid}:{pagos:{}})}));
    if(!ok)return;
    if(origem){try{await firestore.collection("solicitacoesAlunos").doc(origem).delete()}catch(err){alert("Aluno cadastrado, mas não foi possível retirar a solicitação da lista: "+err.message)}}
@@ -643,7 +653,7 @@ document.addEventListener("click",e=>{
  if(perfilCadastro&&(t.dataset.edit||t.dataset.toggle||t.dataset.del))return;
  const g=n=>t.dataset[n];
  if(g("t")){aba_(g("t"));if(g("t")==="pag")fillPagForm();if(g("t")==="caixa"&&auth?.currentUser?.uid===OWNER_UID)cxStart();return}
- if(g("edit")){const a=alunos.find(x=>x.id===g("edit"));if(!a)return;editId=a.id;$("a-nome").value=a.nome;$("a-cpf").value=a.cpf||"";$("a-tel").value=a.tel||"";if(a.plano&&!PLANOS.some(p=>p.n===a.plano)&&![...$("a-plano").options].some(o=>o.value===a.plano))$("a-plano").add(new Option(a.plano+" (plano anterior)",a.plano));$("a-plano").value=a.plano;$("a-valor").value=a.valor??0;$("a-dia").value=a.dia;$("a-ini").value=a.inicio;$("a-obs").value=a.obs||"";$("a-save").textContent="Salvar correções";$("a-cancel").hidden=false;
+ if(g("edit")){const a=alunos.find(x=>x.id===g("edit"));if(!a)return;staffCadastroId=null;preCadastroId=null;editId=a.id;$("a-nome").value=a.nome;$("a-cpf").value=a.cpf||"";$("a-tel").value=a.tel||"";if(a.plano&&!PLANOS.some(p=>p.n===a.plano)&&![...$("a-plano").options].some(o=>o.value===a.plano))$("a-plano").add(new Option(a.plano+" (plano anterior)",a.plano));$("a-plano").value=a.plano;$("a-valor").value=a.valor??0;$("a-dia").value=a.dia;$("a-ini").value=a.inicio;$("a-obs").value=a.obs||"";$("a-save").textContent="Salvar correções";$("a-cancel").hidden=false;
  if(ehStaff){["a-cpf","a-plano","a-valor","a-dia","a-ini"].forEach(id=>$(id).disabled=true);$("staff-edit-notice").hidden=false;}$("fa").scrollIntoView({behavior:"smooth"});return}
  if(g("toggle")){if(ehStaff)return;const a=alunos.find(x=>x.id===g("toggle"));if(a)atualizar(a.id,{ativo:!a.ativo});return}
  if(g("del")){if(ehStaff){alert("Somente Claudio pode excluir alunos.");return;}const a=alunos.find(x=>x.id===g("del"));if(a&&confirm("Remover o cadastro de "+a.nome+"?"))db.collection(ehStaff?"cadastros":"alunos").doc(a.id).delete().catch(()=>alert("Não foi possível remover."));return}
@@ -678,7 +688,7 @@ function renderStaffSubmissions(registros){
    const el=document.getElementById("submitted-"+grupo);
    if(!el)continue;
    el.innerHTML=grupos[grupo].length?grupos[grupo].map(a=>
-     '<div class="row"><div><div class="name">'+esc(a.nome||"Sem nome")+'</div><div class="meta">Plano: '+esc(a.plano||"Não informado")+' · Dia: '+esc(String(a.dia||"—"))+'</div></div><div class="actions"><button type="button" class="btn-edit-submission" data-id="'+esc(a.id)+'">Editar cadastro</button>'+
+     '<div class="row"><div><div class="name">'+esc(a.nome||"Sem nome")+'</div><div class="meta">Plano: '+esc(a.plano||"Não informado")+' · Dia: '+esc(String(a.dia||"—"))+'</div></div><div class="actions"><button type="button" class="btn-edit-submission" data-id="'+esc(a.id)+'">Continuar cadastro</button>'+
      '<button type="button" class="danger btn-delete-submission" data-id="'+esc(a.id)+'" data-name="'+esc(a.nome||"Sem nome")+'">Excluir aluno</button>'+'</div></div>'
    ).join(""):'<p class="note">Nenhum cadastro neste grupo.</p>';
  }
@@ -730,7 +740,7 @@ async function entrar(){cxStop();
    if(isStaff){
      perfilCadastro=false;adminUser=novoProfissional?.nome||PERFIS[u.value];pw.value="";db=firestore;
      $("gate").hidden=true;$("app").hidden=false;document.body.classList.remove("login-screen");
-     $("who").textContent=adminUser+" · Personal · Cadastro";
+     document.documentElement.dataset.theme="light";$("who").textContent=adminUser+" · Personal · Cadastro";
      ["painel","pag","inad","adm","caixa"].forEach(k=>{const b=document.querySelector('#nav button[data-t="'+k+'"]');if(b)b.hidden=true;});
      $("f-addadm").parentElement.hidden=true;$("f-pass").hidden=true;
      $("student-pending").hidden=true;$("loadnote").hidden=true;$("staff-submissions").hidden=true;
@@ -755,7 +765,7 @@ async function entrar(){cxStop();
    $("nav").hidden=false;
    document.querySelectorAll("#nav button").forEach(b=>b.hidden=b.dataset.t==="caixa"&&auth?.currentUser?.uid!==OWNER_UID);
    $("csv").hidden=false;$("panel-logout-slot").appendChild($("sair"));
-   $("fs").hidden=false;
+   $("fs").hidden=false;$("a-valor").closest("div").hidden=false;$("a-valor").required=true;
    $("staff-home").hidden=true;
    $("staff-home").style.display="none";
    $("who").textContent=adminUser+" - Administrador";
@@ -964,17 +974,15 @@ entrar();
     try{
       const snap=await firestore.collection("cadastros").doc(button.dataset.id).get();
       if(!snap.exists)throw Error("Cadastro não encontrado.");
-      selectedId=snap.id;
       const data=snap.data();
-      fields.forEach(k=>{
-        const input=form.elements.namedItem(k);
-        if(k==="ativo")input.checked=Boolean(data[k]);
-        else input.value=data[k]??"";
-      });
-      message.textContent="";
-      editor.hidden=false;
-      editor.scrollIntoView({behavior:"smooth",block:"center"});
-    }catch(err){alert("Não foi possível abrir o cadastro: "+err.message);}
+ limparForm();staffCadastroId=snap.id;
+ $("a-nome").value=data.nome||"";$("a-cpf").value=data.cpf||"";$("a-tel").value=data.tel||"";
+ if(data.plano&&!Array.from($("a-plano").options).some(o=>o.value===data.plano))$("a-plano").add(new Option(data.plano,data.plano));
+ if(data.plano)$("a-plano").value=data.plano;
+ $("a-valor").value=data.valor??PLANOS.find(p=>p.n===$("a-plano").value)?.v??"";
+ $("a-dia").value=data.dia||10;$("a-ini").value=String(data.inicio||mesAtual).slice(0,7);$("a-obs").value=data.obs||"";
+ $("a-save").textContent="Concluir cadastro";$("a-cancel").hidden=false;editor.hidden=true;aba_("alunos");$("fa").scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(err){alert("Não foi possível abrir o cadastro: "+err.message);}
   });
   document.getElementById("admin-submission-cancel").addEventListener("click",()=>{
     editor.hidden=true;selectedId=null;message.textContent="";
