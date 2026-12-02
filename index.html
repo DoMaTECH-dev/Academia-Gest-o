@@ -620,6 +620,12 @@ $("fa").addEventListener("submit",async e=>{
  }else if(editId){await atualizar(editId,d)}else{
    const ok=await gravar(origem?"pre-"+origem:"a"+crypto.randomUUID(),Object.assign(d,{ativo:true,...(ehStaff?{criadoPor:auth.currentUser.uid}:{pagos:{}})}));
    if(!ok)return;
+   if(ehStaff){
+     const aviso=document.createElement("dialog");
+     aviso.style.cssText="position:fixed;inset:0;margin:auto;width:min(340px,90vw);padding:24px;text-align:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 0 0 100vmax rgba(0,0,0,.65)";
+     aviso.innerHTML='<div aria-hidden="true" style="margin:0 auto 14px;width:60px;height:60px;border-radius:50%;background:#1F7A55;color:white;display:grid;place-items:center;font-size:32px">✓</div><h2>Cadastro enviado com sucesso!</h2><button type="button">OK</button>';
+     document.body.append(aviso);aviso.querySelector("button").onclick=()=>aviso.close();aviso.addEventListener("close",()=>aviso.remove());aviso.showModal();
+   }
    if(origem){try{await firestore.collection("solicitacoesAlunos").doc(origem).delete()}catch(err){alert("Aluno cadastrado, mas não foi possível retirar a solicitação da lista: "+err.message)}}
   }
   limparForm();
