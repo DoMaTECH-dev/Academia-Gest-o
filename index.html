@@ -871,8 +871,8 @@ $("student-signup").addEventListener("submit",async e=>{
    msg.textContent="Cadastro enviado com sucesso! A academia recebeu sua solicitação.";
    const aviso=document.createElement("dialog");
    aviso.style.cssText="position:fixed;inset:0;margin:auto;width:min(340px,90vw);padding:24px;text-align:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 0 0 100vmax rgba(0,0,0,.65)";
-   aviso.innerHTML='<div aria-hidden="true" style="margin:0 auto 14px;width:60px;height:60px;border-radius:50%;background:#1F7A55;color:white;display:grid;place-items:center;font-size:32px">✓</div><h2>Cadastro realizado com sucesso!</h2><button type="button">OK</button>';
-   document.body.append(aviso);aviso.addEventListener("close",()=>aviso.remove());aviso.querySelector("button").addEventListener("click",()=>aviso.close());aviso.showModal();
+   aviso.innerHTML='<div aria-hidden="true" style="margin:0 auto 14px;width:60px;height:60px;border-radius:50%;background:#1F7A55;color:white;display:grid;place-items:center;font-size:32px">✓</div><h2>Cadastro realizado com sucesso!</h2>';
+   document.body.append(aviso);aviso.addEventListener("close",()=>aviso.remove());aviso.showModal();setTimeout(()=>{if(aviso.open)aviso.close()},3000);
  }catch(err){
    console.error("Falha ao enviar cadastro",err);
    msg.textContent="Não foi possível enviar: "+(err.code==="permission-denied"?"envio não autorizado ou cadastro já enviado neste acesso. Confira as regras do Firestore.":err.message||"Tente novamente.");
