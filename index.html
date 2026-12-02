@@ -827,9 +827,16 @@ function abaAluno(aba){
 document.addEventListener("click",e=>{
  const botao=e.target.closest("[data-plano-aluno]");if(!botao)return;
  const indice=botao.dataset.planoAluno,plano=PLANOS_ALUNO[indice];if(!plano)return;
+ if(botao.dataset.pix==="1"){
+   const copiar=async()=>{const chave="60887227000122";try{await navigator.clipboard.writeText(chave)}catch{const t=document.createElement("textarea");t.value=chave;t.style.cssText="position:fixed;opacity:0";document.body.append(t);t.select();let ok=false;try{ok=document.execCommand("copy")}finally{t.remove()}if(!ok)throw Error("Falha ao copiar");}};
+   copiar().then(()=>{botao.querySelector("strong").textContent="✓ Pix copiado!"}).catch(()=>{botao.querySelector("strong").textContent="Tentar copiar novamente"});return;
+ }
  $("student-plan-id").value=indice;
  $("student-plan").value=plano.n+" — "+brl(plano.v)+(plano.detalhe?" · "+plano.detalhe:"");
- abaAluno("signup");$("student-plan").focus();
+ botao.style.height=botao.getBoundingClientRect().height+"px";
+ botao.dataset.pix="1";botao.setAttribute("aria-pressed","true");
+ botao.replaceChildren(Object.assign(document.createElement("strong"),{textContent:"Copiar Pix"}));
+ botao.style.justifyContent="center";botao.style.alignItems="center";
 });
 ["signup","prices"].forEach(nome=>{
  const botao=$("student-tab-"+nome);botao.addEventListener("click",()=>abaAluno(nome));
@@ -860,6 +867,10 @@ $("student-signup").addEventListener("submit",async e=>{
    e.target.reset();
    $("student-plan-id").value="";$("student-plan").value="";
    msg.textContent="Cadastro enviado com sucesso! A academia recebeu sua solicitação.";
+   const aviso=document.createElement("dialog");
+   aviso.style.cssText="position:fixed;inset:0;margin:auto;width:min(340px,90vw);padding:24px;text-align:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 0 0 100vmax rgba(0,0,0,.65)";
+   aviso.innerHTML='<div aria-hidden="true" style="margin:0 auto 14px;width:60px;height:60px;border-radius:50%;background:#1F7A55;color:white;display:grid;place-items:center;font-size:32px">✓</div><h2>Cadastro realizado com sucesso!</h2><button type="button">OK</button>';
+   document.body.append(aviso);aviso.addEventListener("close",()=>aviso.remove());aviso.querySelector("button").addEventListener("click",()=>aviso.close());aviso.showModal();
  }catch(err){
    console.error("Falha ao enviar cadastro",err);
    msg.textContent="Não foi possível enviar: "+(err.code==="permission-denied"?"envio não autorizado ou cadastro já enviado neste acesso. Confira as regras do Firestore.":err.message||"Tente novamente.");
