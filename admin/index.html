@@ -450,7 +450,7 @@ const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const fdata=s=>s?s.split("-").reverse().join("/"):"";
 const $=id=>document.getElementById(id);
 
-let db=null,user=null,ehStaff=false,alunos=[],editId=null,aba="painel",unsub=null,timer=null;
+let db=null,user=null,ehStaff=false,alunos=[],editId=null,aba="painel",unsub=null,timer=null,upsExpandido=false;
 
 function situacao(a){
  if(!a.ativo)return{estado:"off",atrasados:[],proximo:null,dias:0};
@@ -491,7 +491,9 @@ function renderPainel(){
   '<text x="'+(x+23)+'" y="160" text-anchor="middle">'+MESES[+k.split("-")[1]-1].slice(0,3)+'</text>'});
  $("chart").innerHTML=svg;
  const up=D.filter(x=>x.s.estado==="wait"&&Math.round((x.s.pend.venc-hoje)/864e5)<=7).sort((a,b)=>a.s.pend.venc-b.s.pend.venc);
- $("ups").innerHTML=up.length?up.map(x=>'<div class="up"><span>'+esc(x.a.nome)+'</span><span>dia '+x.a.dia+' · '+brl(x.a.valor)+'</span></div>').join(""):'<div class="meta">Nenhum vencimento nos próximos 7 dias.</div>';
+ const vis=upsExpandido?up:up.slice(0,3);
+ $("ups").innerHTML=up.length?vis.map(x=>'<div class="up"><span>'+esc(x.a.nome)+'</span><span>dia '+x.a.dia+' · '+brl(x.a.valor)+'</span></div>').join("")+(up.length>3?'<button type="button" class="ghost" id="ups-toggle" style="width:100%;margin-top:8px">'+(upsExpandido?"▲ Mostrar menos":"▼ Ver todos ("+up.length+")")+'</button>':""):'<div class="meta">Nenhum vencimento nos próximos 7 dias.</div>';
+ const tgl=$("ups-toggle");if(tgl)tgl.addEventListener("click",()=>{upsExpandido=!upsExpandido;renderPainel()});
 }
 
 function linhaAluno(a,s,mostrarEditar=false){
