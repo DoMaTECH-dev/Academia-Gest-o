@@ -91,7 +91,7 @@ input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--
 
 /* Símbolo ao lado do título, no login e no painel. */
 .brand{display:flex;align-items:center;gap:16px;min-width:0}
-.brand-logo{width:90px;height:90px;object-fit:contain;flex-shrink:0;border-radius:8px}
+.brand-logo{width:90px;height:90px;object-fit:contain;flex-shrink:0;border-radius:8px;animation:logoFlex 3s ease-in-out infinite;transform-origin:50% 100%}
 #gate{max-width:500px}
 #gate .brand{margin-bottom:22px}
 #gate .brand h1{margin:0;font-size:clamp(36px,8vw,60px)}
@@ -203,14 +203,15 @@ body.login-screen::before{background:none!important}
 #fc-owner-intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:#10151c;color:white;text-align:center}
 #fc-owner-intro .fc-photo{position:absolute;inset:0;background-image:inherit;background-size:cover;background-position:center;animation:fcZoom 2.5s ease-out both}
 #fc-owner-intro .fc-content{position:relative;z-index:1;padding:24px;animation:fcReveal 1s ease both}
-#fc-owner-intro img{width:100px;height:100px;object-fit:contain}
+#fc-owner-intro img{width:100px;height:100px;object-fit:contain;animation:logoFlex 3s ease-in-out infinite;transform-origin:50% 100%}
 #fc-owner-intro h1{font-size:clamp(32px,7vw,68px);margin:18px 0}
 #fc-owner-intro small{letter-spacing:4px;color:#e0b84c}
 #fc-owner-intro::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#e0b84c33 50%,transparent 65%);animation:fcSweep 2.5s ease both;pointer-events:none}
 @keyframes fcZoom{from{transform:scale(1.02)}to{transform:scale(1.24) translateX(-2%)}}
 @keyframes fcReveal{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes fcSweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-@media(prefers-reduced-motion:reduce){#fc-owner-intro * ,#fc-owner-intro::after{animation:none!important}}
+@keyframes logoFlex{0%,100%{transform:scale(1) rotate(0deg) translateY(0)}30%{transform:scale(1.06) rotate(-2deg) translateY(-2px)}50%{transform:scale(1.08) rotate(2deg) translateY(-3px)}70%{transform:scale(1.05) rotate(-1deg) translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){#fc-owner-intro * ,#fc-owner-intro::after,.brand-logo{animation:none!important}}
 </style><script>
 function fcOwnerIntro(student=false){
  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return Promise.resolve();
