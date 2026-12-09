@@ -174,6 +174,7 @@ body.login-screen #gate{width:520px;max-width:100%;padding:24px}
 /* Crédito discreto abaixo do botão Voltar, somente na área dos alunos. */
 #gate #student-developer-credit{margin:14px auto 0;padding:10px 0 0;text-align:center;border-top:1px solid var(--line);font-size:11px}
 #student-developer-credit[hidden]{display:none!important}
+#student-developer-credit .fc-copyright{grid-column:1/-1;text-align:center;font-size:11px;color:var(--muted);margin-top:12px}
 #student-developer-credit .developer-whatsapp{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:8px auto 0;padding:9px 16px;border-radius:999px;background:#168b51;color:#fff;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 3px 12px rgba(22,139,81,.25);transition:background .2s,transform .2s}
 #student-developer-credit .developer-whatsapp:hover{background:#107541;transform:translateY(-1px)}
 #student-developer-credit .developer-whatsapp:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -301,7 +302,7 @@ function fcOwnerIntro(student=false){
 <span>Desenvolvido por</span>
 <strong>Donizete Weber</strong>
 <a class="developer-whatsapp" href="https://wa.me/5549991001798" target="_blank" rel="noopener noreferrer" aria-label="Conversar com Donizete Weber no WhatsApp"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.53 14.94L2 22l5.2-1.36A9.97 9.97 0 1 0 12.04 2Zm0 18.2a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.09.81.82-3.01-.2-.31A8.24 8.24 0 1 1 12.04 20.2Zm4.52-6.16c-.25-.12-1.47-.72-1.7-.8-.23-.09-.4-.13-.57.12-.17.25-.65.8-.8.96-.15.17-.3.19-.55.06-.25-.12-1.06-.39-2.02-1.25-.75-.67-1.25-1.49-1.4-1.74-.15-.25-.02-.38.11-.5.11-.11.25-.29.38-.44.12-.14.16-.25.25-.42.08-.17.04-.32-.02-.44-.06-.12-.57-1.37-.78-1.87-.2-.48-.4-.41-.57-.42h-.49c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.08 0 1.22.9 2.4 1.02 2.57.13.16 1.76 2.69 4.26 3.77.6.26 1.07.41 1.43.52.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg><span>WhatsApp</span></a>
-</div><div class="fc-assistant"><button type="button" id="doma-launch" aria-controls="doma-chat" aria-expanded="false">✦ DoMa IA</button></div></footer>
+</div><div class="fc-assistant"><button type="button" id="doma-launch" aria-controls="doma-chat" aria-expanded="false">✦ DoMa IA</button></div><div class="fc-copyright">Copyright 2026 Todos os direitos reservados</div></footer>
 <section id="doma-chat" aria-label="Assistente DoMa IA" hidden><header><button type="button" id="doma-close" aria-label="Fechar">×</button><strong>✦ DoMa IA</strong><br><small>Assistente Fitness Culture</small></header><div id="doma-log" role="log" aria-live="polite"></div><div id="doma-chips"></div><form id="doma-form"><input id="doma-question" aria-label="Sua dúvida" placeholder="Digite sua dúvida..." maxlength="300" required autocomplete="off"><button type="submit">Enviar</button></form><footer>DoMa TECH • Assistente de respostas rápidas</footer></section>
 </section>
 </div>
