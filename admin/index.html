@@ -794,7 +794,9 @@ document.addEventListener("click",e=>{
  if(!pre)return;
  limparForm();preCadastroId=pre.id;
  $("a-nome").value=pre.nome||"";$("a-cpf").value=pre.cpf||"";$("a-tel").value=pre.tel||"";
- $("a-obs").value="Plano solicitado: "+(pre.plano||"Não informado");
+ if(pre.plano&&!Array.from($("a-plano").options).some(o=>o.value===pre.plano))$("a-plano").add(new Option(pre.plano,pre.plano));
+ if(pre.plano)$("a-plano").value=pre.plano;
+ const _pl=PLANOS.find(p=>p.n===pre.plano);if(_pl)$("a-valor").value=_pl.v;
  $("a-save").textContent="Concluir cadastro";$("a-cancel").hidden=false;
  aba_("alunos");$("fa").scrollIntoView({behavior:"smooth",block:"start"});
 });
